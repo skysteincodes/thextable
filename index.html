@@ -170,6 +170,8 @@
     transition: background .25s ease, color .25s ease;
   }
   .btn:hover, .btn:focus-visible { background: #fff; color: #000; outline: none; }
+  .waitlist { margin: 40px 0 0; font-size: clamp(15px, 1.45vw, 20px); letter-spacing: -0.01em; opacity: .9; }
+  .waitlist + .ctas { margin-top: 16px; }
   .sign {
     margin-top: 72px; font-size: clamp(14px, 1.2vw, 17px); letter-spacing: .02em; opacity: .7;
   }
@@ -333,6 +335,10 @@
       <a class="btn" href="#request" data-form="request">Request Ticket</a>
       <a class="btn" href="#partner" data-form="partner">Partnerships &amp; Sponsor Request</a>
     </div>
+    <p class="waitlist">can't make it to this edition? join the waitlist for other seatings.</p>
+    <div class="ctas">
+      <a class="btn" href="#waitlist" data-form="waitlist">Join the Waitlist</a>
+    </div>
     <div class="sign">[ Transmission &gt; Transaction ]</div>
   </div>
 </section>
@@ -421,6 +427,18 @@
     <div class="f"><label for="p-more">tell us more and how do our values resonate?</label><textarea id="p-more" name="tell_us_more" rows="4"></textarea></div>
     <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="btn submit" type="submit">send</button>
+    <p class="status" role="status"></p>
+  </form>
+
+  <form class="xform" id="form-waitlist" data-subject="Waitlist: The X Table" novalidate>
+    <h2>join the waitlist for other seatings.</h2>
+    <div class="f"><label for="w-name">name *</label><input id="w-name" name="name" required autocomplete="name"></div>
+    <div class="f"><label for="w-email">email *</label><input id="w-email" name="email" type="email" required autocomplete="email"></div>
+    <div class="f"><label for="w-ig">instagram</label><input id="w-ig" name="instagram" placeholder="@" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    <div class="f"><label for="w-city">what city are you in?</label><input id="w-city" name="city" autocomplete="address-level2"></div>
+    <div class="f"><label for="w-build">what are you building? company, project, or practice.</label><textarea id="w-build" name="building" rows="2"></textarea></div>
+    <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn submit" type="submit">join the waitlist</button>
     <p class="status" role="status"></p>
   </form>
 </section>
@@ -545,8 +563,9 @@ var NOTIFY = ['skyler@holyduck.agency', 'lucy@thebasic-group.com'];
   logo.addEventListener('click', function () { if (info.classList.contains('open')) closeInfo(); });
   /* ---- forms ---- */
   var sheet = document.getElementById('sheet');
-  var forms = { request: document.getElementById('form-request'), partner: document.getElementById('form-partner') };
-  var panels = { expect: document.getElementById('panel-expect'), about: document.getElementById('panel-about'), request: forms.request, partner: forms.partner };
+  var forms = { request: document.getElementById('form-request'), partner: document.getElementById('form-partner'), waitlist: document.getElementById('form-waitlist') };
+  var panels = { expect: document.getElementById('panel-expect'), about: document.getElementById('panel-about'), request: forms.request, partner: forms.partner, waitlist: forms.waitlist };
+  var LABELS = { request: ['request a seat', 'received.'], partner: ['send', 'thank you.'], waitlist: ['join the waitlist', 'you\'re on the list.'] };
   var current = null;
 
   function openForm(name, push) {
@@ -597,6 +616,7 @@ var NOTIFY = ['skyler@holyduck.agency', 'lucy@thebasic-group.com'];
   interest.addEventListener('change', checkInterest);
 
   function submitForm(form) {
+    var kind = Object.keys(forms).filter(function (k) { return forms[k] === form; })[0];
     var status = form.querySelector('.status');
     var btn = form.querySelector('.submit');
     if (form === forms.partner) checkInterest();
@@ -618,7 +638,7 @@ var NOTIFY = ['skyler@holyduck.agency', 'lucy@thebasic-group.com'];
     var mailHref = 'mailto:' + NOTIFY.join(',') +
       '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
 
-    data.form = form === forms.request ? 'request' : 'partner';
+    data.form = kind;
     btn.disabled = true; btn.textContent = 'sending…'; status.textContent = '';
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
@@ -630,10 +650,10 @@ var NOTIFY = ['skyler@holyduck.agency', 'lucy@thebasic-group.com'];
     }) : Promise.reject(new Error('no endpoint'))).then(function (r) { clearTimeout(timer); return r.json(); }).then(function (res) {
       if (String(res.success) !== 'true') throw new Error(res.message || 'failed');
       form.classList.add('done');
-      form.innerHTML = '<h2>' + (form === forms.request ? 'received.' : 'thank you.') + '</h2><p class="foot big">we\'ll be in touch. more to come.</p>';
+      form.innerHTML = '<h2>' + LABELS[kind][1] + '</h2><p class="foot big">' + (kind === 'waitlist' ? 'we\'ll reach out when the next seating opens.' : 'we\'ll be in touch. more to come.') + '</p>';
     }).catch(function () {
       clearTimeout(timer);
-      btn.disabled = false; btn.textContent = form === forms.request ? 'request a seat' : 'send';
+      btn.disabled = false; btn.textContent = LABELS[kind][0];
       status.innerHTML = 'that didn\'t go through. <a href="' + mailHref + '">send it by email instead</a>, your answers are already filled in.';
     });
   }
