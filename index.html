@@ -330,7 +330,7 @@
       <a class="expect-link" href="#expect" data-form="expect">what to expect <span aria-hidden="true">&rarr;</span></a>
       <a class="expect-link" href="#about" data-form="about">about <span aria-hidden="true">&rarr;</span></a>
     </p>
-    <p class="seating"><b>next seating:</b>December 4th, Miami FL, Art Basel, 6pm</p>
+    <p class="seating"><b>next seatings:</b>December 4th, Miami FL, Art Basel, 6pm<br>Friday, December 11th, Miami FL</p>
     <div class="ctas">
       <a class="btn" href="#request" data-form="request">Request Ticket</a>
       <a class="btn" href="#partner" data-form="partner">Partnerships &amp; Sponsor Request</a>
@@ -375,14 +375,21 @@
     <section><h3>your <svg class="xmark" viewBox="120 200 615 410" role="img" aria-label="X"><path d="M152 505 C138 498 136 488 146 476 C210 400 300 315 385 250 C410 230 440 218 452 240 C462 262 440 310 410 390 C395 430 375 470 362 500 C356 518 368 524 392 522 L578 512"/><path d="M226 592 C330 500 450 410 560 335 C620 295 670 265 715 240"/></svg></h3><p>come with three things: where you started, where you're headed, and something you know that others don't.</p></section>
     <section><h3>the canvas</h3><p>everyone makes something. by the end of the night, the table has made one piece together.</p></section>
     <section><h3>the rules</h3><p>phones down at the table. take the pics, live the moment, post later.<br>transmission over transaction. no pitching.<br>be curious, not impressive.</p></section>
-    <section><h3>the details</h3><p>12.04. miami. address shared once you're confirmed. 6pm.<br>$150. price increases to $180 on dec 2.<br>dress: all black.</p></section>
+    <section><h3>the details</h3><p>12.04 (art basel) or friday 12.11. miami. address shared once you're confirmed. 6pm.<br>$150. price increases to $180 on dec 2.<br>dress: all black.</p></section>
     <section><h3>allergies</h3><p>tell us. we'll take care of you.</p></section>
     <a class="btn submit" href="#request" data-form="request">request a seat</a>
     <p class="foot">any questions? contact <a href="mailto:skyler@holyduck.agency">skyler@holyduck.agency</a></p>
   </div>
 
-  <form class="xform" id="form-request" data-subject="Seat request: The X Table, Basel, 12.04" novalidate>
-    <h2>request a seat: the x table, basel. 12.04, miami.</h2>
+  <form class="xform" id="form-request" data-subject="Seat request: The X Table, Miami" novalidate>
+    <h2>request a seat: the x table, miami.</h2>
+    <fieldset class="f">
+      <legend>which seating? *</legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="seating" value="Dec 4 (Art Basel)" required><span>fri 12.04, art basel</span></label>
+        <label class="chip"><input type="radio" name="seating" value="Dec 11"><span>fri 12.11</span></label>
+      </div>
+    </fieldset>
     <div class="f"><label for="r-name">name *</label><input id="r-name" name="name" required autocomplete="name"></div>
     <div class="f"><label for="r-email">email *</label><input id="r-email" name="email" type="email" required autocomplete="email"></div>
     <div class="f"><label for="r-phone">phone *</label><input id="r-phone" name="phone" type="tel" required autocomplete="tel"></div>
@@ -390,17 +397,6 @@
     <div class="f"><label for="r-build">what are you building? company, project, or practice. *</label><textarea id="r-build" name="building" rows="2" required></textarea></div>
     <div class="f"><label for="r-x">what's your x? one line on what you'd bring to the table.</label><input id="r-x" name="your_x"></div>
     <div class="f"><label for="r-allergy">allergies, please be specific. "none" is fine. *</label><input id="r-allergy" name="allergies" required></div>
-    <fieldset class="f">
-      <legend>bringing a plus one? *</legend>
-      <div class="chips">
-        <label class="chip"><input type="radio" name="plus_one" value="yes" required><span>yes</span></label>
-        <label class="chip"><input type="radio" name="plus_one" value="no"><span>no</span></label>
-      </div>
-      <div class="plus" hidden>
-        <div class="f"><label for="r-pname">their name *</label><input id="r-pname" name="plus_one_name"></div>
-        <div class="f"><label for="r-pemail">their email *</label><input id="r-pemail" name="plus_one_email" type="email"></div>
-      </div>
-    </fieldset>
     <div class="f"><label for="r-heard">how did you hear about us?</label><input id="r-heard" name="heard_about_us"></div>
     <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="btn submit" type="submit">request a seat</button>
@@ -596,16 +592,6 @@ var NOTIFY = ['skyler@holyduck.agency', 'lucy@thebasic-group.com'];
   });
   sheet.querySelector('.sheet-close').addEventListener('click', function () { closeForm(); });
 
-  // plus one: reveal + require name/email only when "yes"
-  var plus = forms.request.querySelector('.plus');
-  forms.request.querySelectorAll('input[name=plus_one]').forEach(function (r) {
-    r.addEventListener('change', function () {
-      var yes = forms.request.querySelector('input[name=plus_one]:checked').value === 'yes';
-      plus.hidden = !yes;
-      plus.querySelectorAll('input').forEach(function (i) { i.required = yes; });
-    });
-  });
-
   // partner: at least one interest must be picked
   var interest = document.getElementById('p-interest');
   function checkInterest() {
@@ -630,7 +616,6 @@ var NOTIFY = ['skyler@holyduck.agency', 'lucy@thebasic-group.com'];
       if (!String(v).trim()) return;
       data[k] = data[k] ? data[k] + ', ' + v : v;
     });
-    if (data.plus_one === 'no') { delete data.plus_one_name; delete data.plus_one_email; }
     var subject = form.getAttribute('data-subject') + ' (' + (data.name || '') + ')';
 
     // fallback: the same answers as a ready-to-send email, to every recipient
